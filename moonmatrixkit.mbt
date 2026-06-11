@@ -6,6 +6,11 @@ pub(all) struct Matrix {
 } derive(Debug)
 
 ///|
+pub(all) struct Vector {
+  data : Array[Double]
+} derive(Debug)
+
+///|
 pub fn Matrix::new(rows : Int, cols : Int, data : Array[Double]) -> Matrix {
   let safe_rows = normalize_positive(rows, 1)
   let safe_cols = normalize_positive(cols, 1)
@@ -64,6 +69,73 @@ pub fn Matrix::get(self : Matrix, row : Int, col : Int) -> Double {
 pub fn Matrix::set(self : Matrix, row : Int, col : Int, value : Double) -> Unit {
   if self.in_bounds(row, col) {
     self.data[self.index(row, col)] = value
+  }
+}
+
+///|
+pub fn Vector::new(data : Array[Double]) -> Vector {
+  { data, }
+}
+
+///|
+pub fn Vector::zeros(length : Int) -> Vector {
+  Vector::new(Array::make(normalize_positive(length, 1), 0.0))
+}
+
+///|
+pub fn Vector::length(self : Vector) -> Int {
+  self.data.length()
+}
+
+///|
+pub fn Vector::get(self : Vector, index : Int) -> Double {
+  if index >= 0 && index < self.data.length() {
+    self.data[index]
+  } else {
+    0.0
+  }
+}
+
+///|
+pub fn Vector::dot(self : Vector, other : Vector) -> Double {
+  let len = min_int(self.length(), other.length())
+  let mut total = 0.0
+  for i = 0; i < len; i = i + 1 {
+    total = total + self.data[i] * other.data[i]
+  }
+  total
+}
+
+///|
+pub fn Vector::norm2(self : Vector) -> Double {
+  self.dot(self).sqrt()
+}
+
+///|
+pub fn Vector::scale(self : Vector, factor : Double) -> Vector {
+  let values : Array[Double] = []
+  for i = 0; i < self.length(); i = i + 1 {
+    values.push(self.data[i] * factor)
+  }
+  Vector::new(values)
+}
+
+///|
+pub fn Vector::add(self : Vector, other : Vector) -> Vector {
+  let len = min_int(self.length(), other.length())
+  let values : Array[Double] = []
+  for i = 0; i < len; i = i + 1 {
+    values.push(self.data[i] + other.data[i])
+  }
+  Vector::new(values)
+}
+
+///|
+fn min_int(a : Int, b : Int) -> Int {
+  if a < b {
+    a
+  } else {
+    b
   }
 }
 

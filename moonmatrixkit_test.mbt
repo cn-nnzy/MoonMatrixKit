@@ -22,3 +22,22 @@ test "matrix set mutates cells in bounds only" {
   assert_eq(matrix.get(1, 1), 9.0)
   assert_eq(matrix.get(9, 9), 0.0)
 }
+
+///|
+test "vector dot and norm use shared length" {
+  let a = @moonmatrixkit.Vector::new([3.0, 4.0])
+  let b = @moonmatrixkit.Vector::new([2.0, 1.0, 99.0])
+  assert_eq(a.dot(b), 10.0)
+  assert_eq(a.norm2(), 5.0)
+}
+
+///|
+test "vector scale and add return new vectors" {
+  let a = @moonmatrixkit.Vector::new([1.0, 2.0])
+  let b = @moonmatrixkit.Vector::new([3.0, 4.0])
+  let scaled = a.scale(3.0)
+  let sum = a.add(b)
+  assert_eq(scaled.get(1), 6.0)
+  assert_eq(sum.get(0), 4.0)
+  assert_eq(sum.get(1), 6.0)
+}
