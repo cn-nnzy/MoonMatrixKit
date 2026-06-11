@@ -11,6 +11,13 @@ pub(all) struct Vector {
 } derive(Debug)
 
 ///|
+pub(all) struct Linear2Solution {
+  ok : Bool
+  x : Double
+  y : Double
+} derive(Debug)
+
+///|
 pub fn Matrix::new(rows : Int, cols : Int, data : Array[Double]) -> Matrix {
   let safe_rows = normalize_positive(rows, 1)
   let safe_cols = normalize_positive(cols, 1)
@@ -232,6 +239,24 @@ pub fn Matrix::determinant3(self : Matrix) -> Double {
   let h = self.get(2, 1)
   let i = self.get(2, 2)
   a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+}
+
+///|
+pub fn Matrix::solve2(self : Matrix, rhs : Vector) -> Linear2Solution {
+  if self.rows != 2 || self.cols != 2 || rhs.length() < 2 {
+    return { ok: false, x: 0.0, y: 0.0 }
+  }
+  let det = self.determinant2()
+  if det == 0.0 {
+    return { ok: false, x: 0.0, y: 0.0 }
+  }
+  let a = self.get(0, 0)
+  let b = self.get(0, 1)
+  let c = self.get(1, 0)
+  let d = self.get(1, 1)
+  let e = rhs.get(0)
+  let f = rhs.get(1)
+  { ok: true, x: (e * d - b * f) / det, y: (a * f - e * c) / det }
 }
 
 ///|

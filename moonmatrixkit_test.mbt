@@ -130,3 +130,20 @@ test "determinant3 computes three by three determinant" {
   ])
   assert_eq(matrix.determinant3(), -306.0)
 }
+
+///|
+test "solve2 solves two variable linear system" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 2, [2.0, 1.0, 1.0, -1.0])
+  let rhs = @moonmatrixkit.Vector::new([7.0, 1.0])
+  let solution = matrix.solve2(rhs)
+  assert_true(solution.ok)
+  assert_eq(solution.x, 2.6666666666666665)
+  assert_eq(solution.y, 1.6666666666666667)
+}
+
+///|
+test "solve2 reports singular system" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 2, [1.0, 2.0, 2.0, 4.0])
+  let solution = matrix.solve2(@moonmatrixkit.Vector::new([3.0, 6.0]))
+  assert_false(solution.ok)
+}
