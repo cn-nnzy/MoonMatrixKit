@@ -107,6 +107,17 @@ pub fn Matrix::column(self : Matrix, col : Int) -> Vector {
 }
 
 ///|
+pub fn Matrix::transpose(self : Matrix) -> Matrix {
+  let result = Matrix::zeros(self.cols, self.rows)
+  for row = 0; row < self.rows; row = row + 1 {
+    for col = 0; col < self.cols; col = col + 1 {
+      result.set(col, row, self.get(row, col))
+    }
+  }
+  result
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }

@@ -61,3 +61,13 @@ test "matrix row and column extract vectors" {
   assert_eq(column.length(), 2)
   assert_eq(column.get(1), 6.0)
 }
+
+///|
+test "matrix transpose swaps shape and cells" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 3, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+  let transposed = matrix.transpose()
+  assert_eq(transposed.rows, 3)
+  assert_eq(transposed.cols, 2)
+  assert_eq(transposed.get(0, 1), 4.0)
+  assert_eq(transposed.get(2, 1), 6.0)
+}
