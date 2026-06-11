@@ -1,0 +1,7 @@
+// import {
+//   "cn-nnzy/moonmatrixkit" @matrix,
+// }
+
+options(
+  "is-main": true,
+)
