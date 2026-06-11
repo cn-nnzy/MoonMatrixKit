@@ -147,3 +147,12 @@ test "solve2 reports singular system" {
   let solution = matrix.solve2(@moonmatrixkit.Vector::new([3.0, 6.0]))
   assert_false(solution.ok)
 }
+
+///|
+test "matrix and vector export stable json" {
+  let matrix = @moonmatrixkit.Matrix::new(1, 2, [3.0, 4.0])
+  let vector = @moonmatrixkit.Vector::new([5.0, 6.0])
+  assert_true(matrix.to_json().contains("\"rows\":1"))
+  assert_true(matrix.to_json().contains("\"data\":[3,4]"))
+  assert_true(vector.to_json().contains("\"length\":2"))
+}

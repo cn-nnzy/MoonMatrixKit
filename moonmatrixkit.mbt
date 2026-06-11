@@ -260,6 +260,34 @@ pub fn Matrix::solve2(self : Matrix, rhs : Vector) -> Linear2Solution {
 }
 
 ///|
+pub fn Matrix::to_json(self : Matrix) -> String {
+  let buf = StringBuilder()
+  buf.write_string("{\"rows\":\{self.rows},\"cols\":\{self.cols},\"data\":[")
+  for i = 0; i < self.data.length(); i = i + 1 {
+    if i > 0 {
+      buf.write_char(',')
+    }
+    buf.write_string("\{self.data[i]}")
+  }
+  buf.write_string("]}")
+  buf.to_string()
+}
+
+///|
+pub fn Vector::to_json(self : Vector) -> String {
+  let buf = StringBuilder()
+  buf.write_string("{\"length\":\{self.length()},\"data\":[")
+  for i = 0; i < self.data.length(); i = i + 1 {
+    if i > 0 {
+      buf.write_char(',')
+    }
+    buf.write_string("\{self.data[i]}")
+  }
+  buf.write_string("]}")
+  buf.to_string()
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }
