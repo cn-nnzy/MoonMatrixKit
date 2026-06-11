@@ -41,3 +41,23 @@ test "vector scale and add return new vectors" {
   assert_eq(sum.get(0), 4.0)
   assert_eq(sum.get(1), 6.0)
 }
+
+///|
+test "identity matrix sets diagonal values" {
+  let matrix = @moonmatrixkit.Matrix::identity(3)
+  assert_true(matrix.is_square())
+  assert_eq(matrix.get(0, 0), 1.0)
+  assert_eq(matrix.get(1, 1), 1.0)
+  assert_eq(matrix.get(2, 1), 0.0)
+}
+
+///|
+test "matrix row and column extract vectors" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 3, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+  let row = matrix.row(1)
+  let column = matrix.column(2)
+  assert_eq(row.length(), 3)
+  assert_eq(row.get(0), 4.0)
+  assert_eq(column.length(), 2)
+  assert_eq(column.get(1), 6.0)
+}

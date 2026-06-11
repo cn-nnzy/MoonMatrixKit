@@ -37,6 +37,16 @@ pub fn Matrix::filled(rows : Int, cols : Int, value : Double) -> Matrix {
 }
 
 ///|
+pub fn Matrix::identity(size : Int) -> Matrix {
+  let safe_size = normalize_positive(size, 1)
+  let matrix = Matrix::zeros(safe_size, safe_size)
+  for i = 0; i < safe_size; i = i + 1 {
+    matrix.set(i, i, 1.0)
+  }
+  matrix
+}
+
+///|
 pub fn Matrix::cell_count(self : Matrix) -> Int {
   self.rows * self.cols
 }
@@ -70,6 +80,30 @@ pub fn Matrix::set(self : Matrix, row : Int, col : Int, value : Double) -> Unit 
   if self.in_bounds(row, col) {
     self.data[self.index(row, col)] = value
   }
+}
+
+///|
+pub fn Matrix::row(self : Matrix, row : Int) -> Vector {
+  let values : Array[Double] = []
+  if row < 0 || row >= self.rows {
+    return Vector::new(values)
+  }
+  for col = 0; col < self.cols; col = col + 1 {
+    values.push(self.get(row, col))
+  }
+  Vector::new(values)
+}
+
+///|
+pub fn Matrix::column(self : Matrix, col : Int) -> Vector {
+  let values : Array[Double] = []
+  if col < 0 || col >= self.cols {
+    return Vector::new(values)
+  }
+  for row = 0; row < self.rows; row = row + 1 {
+    values.push(self.get(row, col))
+  }
+  Vector::new(values)
 }
 
 ///|
