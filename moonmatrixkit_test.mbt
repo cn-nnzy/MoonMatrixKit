@@ -116,3 +116,17 @@ test "matrix diagonal trace and frobenius norm" {
   assert_eq(matrix.trace(), 5.0)
   assert_eq(matrix.frobenius_norm(), 6.0)
 }
+
+///|
+test "determinant2 computes two by two determinant" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 2, [4.0, 6.0, 3.0, 8.0])
+  assert_eq(matrix.determinant2(), 14.0)
+}
+
+///|
+test "determinant3 computes three by three determinant" {
+  let matrix = @moonmatrixkit.Matrix::new(3, 3, [
+    6.0, 1.0, 1.0, 4.0, -2.0, 5.0, 2.0, 8.0, 7.0,
+  ])
+  assert_eq(matrix.determinant3(), -306.0)
+}

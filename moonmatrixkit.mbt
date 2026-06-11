@@ -210,6 +210,31 @@ pub fn Matrix::frobenius_norm(self : Matrix) -> Double {
 }
 
 ///|
+pub fn Matrix::determinant2(self : Matrix) -> Double {
+  if self.rows != 2 || self.cols != 2 {
+    return 0.0
+  }
+  self.get(0, 0) * self.get(1, 1) - self.get(0, 1) * self.get(1, 0)
+}
+
+///|
+pub fn Matrix::determinant3(self : Matrix) -> Double {
+  if self.rows != 3 || self.cols != 3 {
+    return 0.0
+  }
+  let a = self.get(0, 0)
+  let b = self.get(0, 1)
+  let c = self.get(0, 2)
+  let d = self.get(1, 0)
+  let e = self.get(1, 1)
+  let f = self.get(1, 2)
+  let g = self.get(2, 0)
+  let h = self.get(2, 1)
+  let i = self.get(2, 2)
+  a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }
