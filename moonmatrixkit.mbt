@@ -151,6 +151,36 @@ pub fn Matrix::scale(self : Matrix, factor : Double) -> Matrix {
 }
 
 ///|
+pub fn Matrix::mul(self : Matrix, other : Matrix) -> Matrix {
+  if self.cols != other.rows {
+    return Matrix::zeros(self.rows, other.cols)
+  }
+  let result = Matrix::zeros(self.rows, other.cols)
+  for row = 0; row < self.rows; row = row + 1 {
+    for col = 0; col < other.cols; col = col + 1 {
+      let mut total = 0.0
+      for k = 0; k < self.cols; k = k + 1 {
+        total = total + self.get(row, k) * other.get(k, col)
+      }
+      result.set(row, col, total)
+    }
+  }
+  result
+}
+
+///|
+pub fn Matrix::mul_vector(self : Matrix, vector : Vector) -> Vector {
+  if self.cols != vector.length() {
+    return Vector::zeros(self.rows)
+  }
+  let values : Array[Double] = []
+  for row = 0; row < self.rows; row = row + 1 {
+    values.push(self.row(row).dot(vector))
+  }
+  Vector::new(values)
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }

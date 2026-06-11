@@ -84,3 +84,24 @@ test "matrix add subtract and scale cells" {
   assert_eq(diff.get(0, 0), -3.0)
   assert_eq(scaled.get(1, 0), 6.0)
 }
+
+///|
+test "matrix multiplication follows linear algebra rules" {
+  let a = @moonmatrixkit.Matrix::new(2, 3, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+  let b = @moonmatrixkit.Matrix::new(3, 2, [7.0, 8.0, 9.0, 10.0, 11.0, 12.0])
+  let product = a.mul(b)
+  assert_eq(product.rows, 2)
+  assert_eq(product.cols, 2)
+  assert_eq(product.get(0, 0), 58.0)
+  assert_eq(product.get(1, 1), 154.0)
+}
+
+///|
+test "matrix vector multiplication returns vector" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 2, [2.0, 0.0, 1.0, 3.0])
+  let vector = @moonmatrixkit.Vector::new([4.0, 5.0])
+  let result = matrix.mul_vector(vector)
+  assert_eq(result.length(), 2)
+  assert_eq(result.get(0), 8.0)
+  assert_eq(result.get(1), 19.0)
+}
