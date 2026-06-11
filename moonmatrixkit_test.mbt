@@ -105,3 +105,14 @@ test "matrix vector multiplication returns vector" {
   assert_eq(result.get(0), 8.0)
   assert_eq(result.get(1), 19.0)
 }
+
+///|
+test "matrix diagonal trace and frobenius norm" {
+  let matrix = @moonmatrixkit.Matrix::new(2, 3, [1.0, 1.0, 3.0, 3.0, 4.0, 0.0])
+  let diagonal = matrix.diagonal()
+  assert_eq(diagonal.length(), 2)
+  assert_eq(diagonal.get(0), 1.0)
+  assert_eq(diagonal.get(1), 4.0)
+  assert_eq(matrix.trace(), 5.0)
+  assert_eq(matrix.frobenius_norm(), 6.0)
+}

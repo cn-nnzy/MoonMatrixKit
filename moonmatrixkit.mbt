@@ -181,6 +181,35 @@ pub fn Matrix::mul_vector(self : Matrix, vector : Vector) -> Vector {
 }
 
 ///|
+pub fn Matrix::diagonal(self : Matrix) -> Vector {
+  let len = min_int(self.rows, self.cols)
+  let values : Array[Double] = []
+  for i = 0; i < len; i = i + 1 {
+    values.push(self.get(i, i))
+  }
+  Vector::new(values)
+}
+
+///|
+pub fn Matrix::trace(self : Matrix) -> Double {
+  let diagonal = self.diagonal()
+  let mut total = 0.0
+  for i = 0; i < diagonal.length(); i = i + 1 {
+    total = total + diagonal.get(i)
+  }
+  total
+}
+
+///|
+pub fn Matrix::frobenius_norm(self : Matrix) -> Double {
+  let mut total = 0.0
+  for i = 0; i < self.data.length(); i = i + 1 {
+    total = total + self.data[i] * self.data[i]
+  }
+  total.sqrt()
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }
