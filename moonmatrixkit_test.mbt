@@ -71,3 +71,16 @@ test "matrix transpose swaps shape and cells" {
   assert_eq(transposed.get(0, 1), 4.0)
   assert_eq(transposed.get(2, 1), 6.0)
 }
+
+///|
+test "matrix add subtract and scale cells" {
+  let a = @moonmatrixkit.Matrix::new(2, 2, [1.0, 2.0, 3.0, 4.0])
+  let b = @moonmatrixkit.Matrix::new(2, 2, [4.0, 3.0, 2.0, 1.0])
+  let sum = a.add(b)
+  let diff = a.sub(b)
+  let scaled = a.scale(2.0)
+  assert_eq(sum.get(0, 0), 5.0)
+  assert_eq(sum.get(1, 1), 5.0)
+  assert_eq(diff.get(0, 0), -3.0)
+  assert_eq(scaled.get(1, 0), 6.0)
+}

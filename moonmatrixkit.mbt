@@ -118,6 +118,39 @@ pub fn Matrix::transpose(self : Matrix) -> Matrix {
 }
 
 ///|
+pub fn Matrix::add(self : Matrix, other : Matrix) -> Matrix {
+  if self.rows != other.rows || self.cols != other.cols {
+    return Matrix::zeros(self.rows, self.cols)
+  }
+  let values : Array[Double] = []
+  for i = 0; i < self.data.length(); i = i + 1 {
+    values.push(self.data[i] + other.data[i])
+  }
+  Matrix::new(self.rows, self.cols, values)
+}
+
+///|
+pub fn Matrix::sub(self : Matrix, other : Matrix) -> Matrix {
+  if self.rows != other.rows || self.cols != other.cols {
+    return Matrix::zeros(self.rows, self.cols)
+  }
+  let values : Array[Double] = []
+  for i = 0; i < self.data.length(); i = i + 1 {
+    values.push(self.data[i] - other.data[i])
+  }
+  Matrix::new(self.rows, self.cols, values)
+}
+
+///|
+pub fn Matrix::scale(self : Matrix, factor : Double) -> Matrix {
+  let values : Array[Double] = []
+  for i = 0; i < self.data.length(); i = i + 1 {
+    values.push(self.data[i] * factor)
+  }
+  Matrix::new(self.rows, self.cols, values)
+}
+
+///|
 pub fn Vector::new(data : Array[Double]) -> Vector {
   { data, }
 }
