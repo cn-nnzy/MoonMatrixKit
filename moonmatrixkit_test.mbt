@@ -97,6 +97,49 @@ test "matrix multiplication follows linear algebra rules" {
 }
 
 ///|
+test "gemm transposed rhs matches baseline multiplication" {
+  let a = @moonmatrixkit.Matrix::new(2, 3, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+  let b = @moonmatrixkit.Matrix::new(3, 2, [7.0, 8.0, 9.0, 10.0, 11.0, 12.0])
+  let baseline = a.mul(b)
+  let optimized = a.gemm_transposed_rhs(b)
+  assert_eq(optimized.rows, baseline.rows)
+  assert_eq(optimized.cols, baseline.cols)
+  assert_eq(optimized.get(0, 0), baseline.get(0, 0))
+  assert_eq(optimized.get(1, 1), baseline.get(1, 1))
+}
+
+///|
+test "tiled gemm matches baseline on rectangular matrices" {
+  let a = @moonmatrixkit.Matrix::new(3, 4, [
+    1.0, 2.0, 3.0, 4.0, 2.0, 0.0, 1.0, 3.0, 5.0, 1.0, 2.0, 1.0,
+  ])
+  let b = @moonmatrixkit.Matrix::new(4, 3, [
+    1.0, 0.0, 2.0, 3.0, 1.0, 0.0, 2.0, 4.0, 1.0, 0.0, 5.0, 3.0,
+  ])
+  let baseline = a.mul(b)
+  let tiled = a.gemm_tiled(b, block_size=2)
+  assert_eq(tiled.rows, 3)
+  assert_eq(tiled.cols, 3)
+  assert_eq(tiled.get(0, 0), baseline.get(0, 0))
+  assert_eq(tiled.get(1, 2), baseline.get(1, 2))
+  assert_eq(tiled.get(2, 1), baseline.get(2, 1))
+}
+
+///|
+test "gemm report exposes operation shape and estimated flops" {
+  let a = @moonmatrixkit.Matrix::zeros(4, 8)
+  let b = @moonmatrixkit.Matrix::zeros(8, 5)
+  let config = @moonmatrixkit.GemmConfig::new(block_size=4, transpose_rhs=false)
+  let report = a.gemm_report(b, config~)
+  assert_true(report.valid)
+  assert_eq(report.m, 4)
+  assert_eq(report.n, 5)
+  assert_eq(report.k, 8)
+  assert_eq(report.flops, 320)
+  assert_true(report.to_json().contains("\"algorithm\":\"tiled-ikj\""))
+}
+
+///|
 test "matrix vector multiplication returns vector" {
   let matrix = @moonmatrixkit.Matrix::new(2, 2, [2.0, 0.0, 1.0, 3.0])
   let vector = @moonmatrixkit.Vector::new([4.0, 5.0])

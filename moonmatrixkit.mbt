@@ -18,6 +18,24 @@ pub(all) struct Linear2Solution {
 } derive(Debug)
 
 ///|
+pub(all) struct GemmConfig {
+  block_size : Int
+  transpose_rhs : Bool
+  algorithm : String
+} derive(Debug, Eq)
+
+///|
+pub(all) struct GemmReport {
+  m : Int
+  n : Int
+  k : Int
+  block_size : Int
+  flops : Int
+  algorithm : String
+  valid : Bool
+} derive(Debug, Eq)
+
+///|
 pub fn Matrix::new(rows : Int, cols : Int, data : Array[Double]) -> Matrix {
   let safe_rows = normalize_positive(rows, 1)
   let safe_cols = normalize_positive(cols, 1)
@@ -173,6 +191,111 @@ pub fn Matrix::mul(self : Matrix, other : Matrix) -> Matrix {
     }
   }
   result
+}
+
+///|
+pub fn GemmConfig::new(
+  block_size? : Int = 32,
+  transpose_rhs? : Bool = true,
+  algorithm? : String = "tiled-ikj",
+) -> GemmConfig {
+  { block_size: normalize_positive(block_size, 32), transpose_rhs, algorithm }
+}
+
+///|
+pub fn Matrix::gemm_transposed_rhs(self : Matrix, other : Matrix) -> Matrix {
+  if self.cols != other.rows {
+    return Matrix::zeros(self.rows, other.cols)
+  }
+  let rhs_t = other.transpose()
+  let result = Matrix::zeros(self.rows, other.cols)
+  for row = 0; row < self.rows; row = row + 1 {
+    let row_base = row * self.cols
+    for col = 0; col < other.cols; col = col + 1 {
+      let rhs_base = col * rhs_t.cols
+      let mut total = 0.0
+      for k = 0; k < self.cols; k = k + 1 {
+        total = total + self.data[row_base + k] * rhs_t.data[rhs_base + k]
+      }
+      result.data[row * result.cols + col] = total
+    }
+  }
+  result
+}
+
+///|
+pub fn Matrix::gemm_tiled(
+  self : Matrix,
+  other : Matrix,
+  block_size? : Int = 32,
+) -> Matrix {
+  if self.cols != other.rows {
+    return Matrix::zeros(self.rows, other.cols)
+  }
+  let block = normalize_positive(block_size, 32)
+  let result = Matrix::zeros(self.rows, other.cols)
+  for ii = 0; ii < self.rows; ii = ii + block {
+    let i_end = min_int(ii + block, self.rows)
+    for kk = 0; kk < self.cols; kk = kk + block {
+      let k_end = min_int(kk + block, self.cols)
+      for jj = 0; jj < other.cols; jj = jj + block {
+        let j_end = min_int(jj + block, other.cols)
+        for i = ii; i < i_end; i = i + 1 {
+          let a_row = i * self.cols
+          let c_row = i * result.cols
+          for k = kk; k < k_end; k = k + 1 {
+            let aik = self.data[a_row + k]
+            let b_row = k * other.cols
+            for j = jj; j < j_end; j = j + 1 {
+              result.data[c_row + j] = result.data[c_row + j] +
+                aik * other.data[b_row + j]
+            }
+          }
+        }
+      }
+    }
+  }
+  result
+}
+
+///|
+pub fn Matrix::gemm(
+  self : Matrix,
+  other : Matrix,
+  config? : GemmConfig = GemmConfig::new(),
+) -> Matrix {
+  if config.algorithm == "transpose-rhs" || config.transpose_rhs {
+    self.gemm_transposed_rhs(other)
+  } else {
+    self.gemm_tiled(other, block_size=config.block_size)
+  }
+}
+
+///|
+pub fn Matrix::gemm_report(
+  self : Matrix,
+  other : Matrix,
+  config? : GemmConfig = GemmConfig::new(),
+) -> GemmReport {
+  let valid = self.cols == other.rows
+  {
+    m: self.rows,
+    n: other.cols,
+    k: self.cols,
+    block_size: config.block_size,
+    flops: if valid {
+      2 * self.rows * other.cols * self.cols
+    } else {
+      0
+    },
+    algorithm: config.algorithm,
+    valid,
+  }
+}
+
+///|
+pub fn GemmReport::to_json(self : GemmReport) -> String {
+  "{\"m\":\{self.m},\"n\":\{self.n},\"k\":\{self.k},\"block_size\":\{self.block_size},\"flops\":\{self.flops},\"algorithm\":\"\{self.algorithm}\",\"valid\":\{self.valid}}"
 }
 
 ///|
