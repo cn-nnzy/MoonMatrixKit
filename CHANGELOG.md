@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 - 2026-06-16
+
+- 增加 `PackedRhs` 与 `gemm_packed_rhs`，显式支持 RHS packing GEMM 路径。
+- 增加 `gemm_alpha_beta`，支持 `C = alpha * A * B + beta * C` 形式。
+- 增加 `GemmProfile`，输出 FLOPs、访存次数估算和 packed RHS 标记。
+- 更新 CLI、README 和 GEMM 设计说明，强化“高效 GEMM 内核”整改方向。
+
 ## 0.1.1 - 2026-06-12
 
 - 根据初审意见，将项目定位从通用矩阵基础库升级为 GEMM 内核优化实验库。

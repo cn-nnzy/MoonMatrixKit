@@ -126,6 +126,32 @@ test "tiled gemm matches baseline on rectangular matrices" {
 }
 
 ///|
+test "packed rhs gemm matches baseline and exposes packed layout" {
+  let a = @moonmatrixkit.Matrix::new(2, 3, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+  let b = @moonmatrixkit.Matrix::new(3, 2, [7.0, 8.0, 9.0, 10.0, 11.0, 12.0])
+  let packed = b.pack_rhs()
+  let baseline = a.mul(b)
+  let optimized = a.gemm_with_packed_rhs(packed)
+  assert_eq(packed.rows, 3)
+  assert_eq(packed.cols, 2)
+  assert_eq(packed.get(0, 0), 7.0)
+  assert_eq(packed.get(2, 1), 12.0)
+  assert_eq(optimized.get(0, 0), baseline.get(0, 0))
+  assert_eq(optimized.get(1, 1), baseline.get(1, 1))
+}
+
+///|
+test "gemm alpha beta combines product and existing c matrix" {
+  let a = @moonmatrixkit.Matrix::new(2, 2, [1.0, 2.0, 3.0, 4.0])
+  let b = @moonmatrixkit.Matrix::new(2, 2, [5.0, 6.0, 7.0, 8.0])
+  let c = @moonmatrixkit.Matrix::filled(2, 2, 10.0)
+  let config = @moonmatrixkit.GemmConfig::new(algorithm="packed-rhs")
+  let result = a.gemm_alpha_beta(b, c, alpha=2.0, beta=0.5, config~)
+  assert_eq(result.get(0, 0), 43.0)
+  assert_eq(result.get(1, 1), 105.0)
+}
+
+///|
 test "gemm report exposes operation shape and estimated flops" {
   let a = @moonmatrixkit.Matrix::zeros(4, 8)
   let b = @moonmatrixkit.Matrix::zeros(8, 5)
@@ -137,6 +163,20 @@ test "gemm report exposes operation shape and estimated flops" {
   assert_eq(report.k, 8)
   assert_eq(report.flops, 320)
   assert_true(report.to_json().contains("\"algorithm\":\"tiled-ikj\""))
+}
+
+///|
+test "gemm profile explains packed rhs workload" {
+  let a = @moonmatrixkit.Matrix::zeros(4, 8)
+  let b = @moonmatrixkit.Matrix::zeros(8, 5)
+  let config = @moonmatrixkit.GemmConfig::new(algorithm="packed-rhs")
+  let profile = a.gemm_profile(b, config~)
+  assert_eq(profile.flops, 320)
+  assert_eq(profile.lhs_reads, 160)
+  assert_eq(profile.rhs_reads, 200)
+  assert_eq(profile.result_writes, 20)
+  assert_true(profile.packed_rhs)
+  assert_true(profile.to_json().contains("\"packed_rhs\":true"))
 }
 
 ///|

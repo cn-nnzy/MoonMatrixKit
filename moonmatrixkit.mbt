@@ -11,6 +11,13 @@ pub(all) struct Vector {
 } derive(Debug)
 
 ///|
+pub(all) struct PackedRhs {
+  rows : Int
+  cols : Int
+  data : Array[Double]
+} derive(Debug)
+
+///|
 pub(all) struct Linear2Solution {
   ok : Bool
   x : Double
@@ -33,6 +40,19 @@ pub(all) struct GemmReport {
   flops : Int
   algorithm : String
   valid : Bool
+} derive(Debug, Eq)
+
+///|
+pub(all) struct GemmProfile {
+  m : Int
+  n : Int
+  k : Int
+  flops : Int
+  lhs_reads : Int
+  rhs_reads : Int
+  result_writes : Int
+  packed_rhs : Bool
+  algorithm : String
 } derive(Debug, Eq)
 
 ///|
@@ -224,6 +244,54 @@ pub fn Matrix::gemm_transposed_rhs(self : Matrix, other : Matrix) -> Matrix {
 }
 
 ///|
+pub fn Matrix::pack_rhs(self : Matrix) -> PackedRhs {
+  let values : Array[Double] = []
+  for col = 0; col < self.cols; col = col + 1 {
+    for row = 0; row < self.rows; row = row + 1 {
+      values.push(self.get(row, col))
+    }
+  }
+  { rows: self.rows, cols: self.cols, data: values }
+}
+
+///|
+pub fn PackedRhs::get(self : PackedRhs, row : Int, col : Int) -> Double {
+  if row >= 0 && row < self.rows && col >= 0 && col < self.cols {
+    self.data[col * self.rows + row]
+  } else {
+    0.0
+  }
+}
+
+///|
+pub fn Matrix::gemm_with_packed_rhs(
+  self : Matrix,
+  packed : PackedRhs,
+) -> Matrix {
+  if self.cols != packed.rows {
+    return Matrix::zeros(self.rows, packed.cols)
+  }
+  let result = Matrix::zeros(self.rows, packed.cols)
+  for row = 0; row < self.rows; row = row + 1 {
+    let a_row = row * self.cols
+    for col = 0; col < packed.cols; col = col + 1 {
+      let b_col = col * packed.rows
+      let mut total = 0.0
+      for k = 0; k < self.cols; k = k + 1 {
+        total = total + self.data[a_row + k] * packed.data[b_col + k]
+      }
+      result.data[row * result.cols + col] = total
+    }
+  }
+  result
+}
+
+///|
+pub fn Matrix::gemm_packed_rhs(self : Matrix, other : Matrix) -> Matrix {
+  self.gemm_with_packed_rhs(other.pack_rhs())
+}
+
+///|
 pub fn Matrix::gemm_tiled(
   self : Matrix,
   other : Matrix,
@@ -264,11 +332,40 @@ pub fn Matrix::gemm(
   other : Matrix,
   config? : GemmConfig = GemmConfig::new(),
 ) -> Matrix {
-  if config.algorithm == "transpose-rhs" || config.transpose_rhs {
+  if config.algorithm == "packed-rhs" {
+    self.gemm_packed_rhs(other)
+  } else if config.algorithm == "transpose-rhs" || config.transpose_rhs {
     self.gemm_transposed_rhs(other)
   } else {
     self.gemm_tiled(other, block_size=config.block_size)
   }
+}
+
+///|
+pub fn Matrix::gemm_alpha_beta(
+  self : Matrix,
+  other : Matrix,
+  c : Matrix,
+  alpha? : Double = 1.0,
+  beta? : Double = 0.0,
+  config? : GemmConfig = GemmConfig::new(),
+) -> Matrix {
+  if self.cols != other.rows {
+    return Matrix::zeros(self.rows, other.cols)
+  }
+  let product = self.gemm(other, config~)
+  let result = Matrix::zeros(self.rows, other.cols)
+  for row = 0; row < result.rows; row = row + 1 {
+    for col = 0; col < result.cols; col = col + 1 {
+      let prior = if c.rows == result.rows && c.cols == result.cols {
+        c.get(row, col)
+      } else {
+        0.0
+      }
+      result.set(row, col, alpha * product.get(row, col) + beta * prior)
+    }
+  }
+  result
 }
 
 ///|
@@ -296,6 +393,50 @@ pub fn Matrix::gemm_report(
 ///|
 pub fn GemmReport::to_json(self : GemmReport) -> String {
   "{\"m\":\{self.m},\"n\":\{self.n},\"k\":\{self.k},\"block_size\":\{self.block_size},\"flops\":\{self.flops},\"algorithm\":\"\{self.algorithm}\",\"valid\":\{self.valid}}"
+}
+
+///|
+pub fn Matrix::gemm_profile(
+  self : Matrix,
+  other : Matrix,
+  config? : GemmConfig = GemmConfig::new(),
+) -> GemmProfile {
+  let valid = self.cols == other.rows
+  let packed = config.algorithm == "packed-rhs"
+  {
+    m: self.rows,
+    n: other.cols,
+    k: self.cols,
+    flops: if valid {
+      2 * self.rows * other.cols * self.cols
+    } else {
+      0
+    },
+    lhs_reads: if valid {
+      self.rows * other.cols * self.cols
+    } else {
+      0
+    },
+    rhs_reads: if valid && packed {
+      other.rows * other.cols + self.rows * other.cols * self.cols
+    } else if valid {
+      self.rows * other.cols * self.cols
+    } else {
+      0
+    },
+    result_writes: if valid {
+      self.rows * other.cols
+    } else {
+      0
+    },
+    packed_rhs: packed,
+    algorithm: config.algorithm,
+  }
+}
+
+///|
+pub fn GemmProfile::to_json(self : GemmProfile) -> String {
+  "{\"m\":\{self.m},\"n\":\{self.n},\"k\":\{self.k},\"flops\":\{self.flops},\"lhs_reads\":\{self.lhs_reads},\"rhs_reads\":\{self.rhs_reads},\"result_writes\":\{self.result_writes},\"packed_rhs\":\{self.packed_rhs},\"algorithm\":\"\{self.algorithm}\"}"
 }
 
 ///|
